@@ -54,6 +54,13 @@ SpaceGlance keeps the numbers in view all the time: on the desktop as iPhone-sty
 2. Open it and drag **SpaceGlance** into Applications, then open it once. It starts at login from then on and lives in the menu bar.
 3. Right-click the desktop › **Edit Widgets…**, search for **SpaceGlance** and add the size you like.
 
+Or with [Homebrew](https://brew.sh):
+
+```bash
+brew tap myyccccc/tap && brew trust myyccccc/tap
+brew install --cask spaceglance
+```
+
 Requires macOS 14 Sonoma or later.
 
 > **Tip:** macOS dims desktop widgets to monochrome when the desktop isn't in focus. To keep the colors, set

@@ -53,6 +53,13 @@
 2. 打开后把 **SpaceGlance** 拖进「应用程序」，运行一次。以后它会开机自动启动，常驻菜单栏。
 3. 在桌面上点右键 ›「编辑小组件…」，搜索 **SpaceGlance**，选喜欢的尺寸添加。
 
+也可以用 [Homebrew](https://brew.sh) 安装：
+
+```bash
+brew tap myyccccc/tap && brew trust myyccccc/tap
+brew install --cask spaceglance
+```
+
 需要 macOS 14 Sonoma 或更新版本。
 
 > **提示：** 桌面不在前台时，macOS 会把桌面小组件淡化成单色。想一直看到颜色，把
