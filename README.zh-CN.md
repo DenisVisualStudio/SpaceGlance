@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/myyccccc/SpaceGlance/releases/latest"><img src="https://img.shields.io/github/v/release/myyccccc/SpaceGlance?label=%E4%B8%8B%E8%BD%BD&color=0a84ff" alt="下载"></a>
+  <a href="https://github.com/DenisVisualStudio/SpaceGlance/releases/latest"><img src="https://img.shields.io/github/v/release/DenisVisualStudio/SpaceGlance?label=%E4%B8%8B%E8%BD%BD&color=0a84ff" alt="下载"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14+">
   <img src="https://img.shields.io/badge/%E4%BB%B7%E6%A0%BC-%E5%85%8D%E8%B4%B9-brightgreen" alt="免费">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/myyccccc/SpaceGlance" alt="MIT 许可"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/DenisVisualStudio/SpaceGlance" alt="MIT 许可"></a>
 </p>
 
 <p align="center">
@@ -49,14 +49,14 @@
 
 ## 安装
 
-1. 从[最新版本](https://github.com/myyccccc/SpaceGlance/releases/latest)下载 `SpaceGlance.dmg`，已用 Developer ID 签名并经过苹果公证。
+1. 从[最新版本](https://github.com/DenisVisualStudio/SpaceGlance/releases/latest)下载 `SpaceGlance.dmg`，已用 Developer ID 签名并经过苹果公证。
 2. 打开后把 **SpaceGlance** 拖进「应用程序」，运行一次。以后它会开机自动启动，常驻菜单栏。
 3. 在桌面上点右键 ›「编辑小组件…」，搜索 **SpaceGlance**，选喜欢的尺寸添加。
 
 也可以用 [Homebrew](https://brew.sh) 安装：
 
 ```bash
-brew tap myyccccc/tap && brew trust myyccccc/tap
+brew tap DenisVisualStudio/tap && brew trust DenisVisualStudio/tap
 brew install --cask spaceglance
 ```
 
@@ -81,7 +81,7 @@ brew install --cask spaceglance
 
 ```bash
 brew install xcodegen
-git clone https://github.com/myyccccc/SpaceGlance.git
+git clone https://github.com/DenisVisualStudio/SpaceGlance.git
 cd SpaceGlance
 python3 scripts/i18n/build_catalog.py
 xcodegen generate

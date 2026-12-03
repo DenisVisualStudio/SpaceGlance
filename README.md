@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/myyccccc/SpaceGlance/releases/latest"><img src="https://img.shields.io/github/v/release/myyccccc/SpaceGlance?label=download&color=0a84ff" alt="Download"></a>
+  <a href="https://github.com/DenisVisualStudio/SpaceGlance/releases/latest"><img src="https://img.shields.io/github/v/release/DenisVisualStudio/SpaceGlance?label=download&color=0a84ff" alt="Download"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14+">
   <img src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20WidgetKit-orange" alt="SwiftUI + WidgetKit">
   <img src="https://img.shields.io/badge/price-free-brightgreen" alt="Free">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/myyccccc/SpaceGlance" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/DenisVisualStudio/SpaceGlance" alt="MIT License"></a>
 </p>
 
 <p align="center">
@@ -50,14 +50,14 @@ SpaceGlance keeps the numbers in view all the time: on the desktop as iPhone-sty
 
 ## Install
 
-1. Download `SpaceGlance.dmg` from the [latest release](https://github.com/myyccccc/SpaceGlance/releases/latest). It is signed with Developer ID and notarized by Apple.
+1. Download `SpaceGlance.dmg` from the [latest release](https://github.com/DenisVisualStudio/SpaceGlance/releases/latest). It is signed with Developer ID and notarized by Apple.
 2. Open it and drag **SpaceGlance** into Applications, then open it once. It starts at login from then on and lives in the menu bar.
 3. Right-click the desktop › **Edit Widgets…**, search for **SpaceGlance** and add the size you like.
 
 Or with [Homebrew](https://brew.sh):
 
 ```bash
-brew tap myyccccc/tap && brew trust myyccccc/tap
+brew tap DenisVisualStudio/tap && brew trust DenisVisualStudio/tap
 brew install --cask spaceglance
 ```
 
@@ -82,7 +82,7 @@ Requires macOS 14 Sonoma or later.
 
 ```bash
 brew install xcodegen
-git clone https://github.com/myyccccc/SpaceGlance.git
+git clone https://github.com/DenisVisualStudio/SpaceGlance.git
 cd SpaceGlance
 python3 scripts/i18n/build_catalog.py
 xcodegen generate
