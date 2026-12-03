@@ -1,0 +1,81 @@
+name: SpaceGlance
+options:
+  bundleIdPrefix: com.denis
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    DEVELOPMENT_TEAM: D53PZCN22U
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+    GENERATE_INFOPLIST_FILE: NO
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: Developer ID Application
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+    OTHER_CODE_SIGN_FLAGS: --timestamp
+targets:
+  # 宿主 App：不开沙盒，负责读各个卷的容量、设置窗口、菜单栏模块
+  SpaceGlance:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+      - path: Shared
+      - path: Resources
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+          - com.denis.spaceglance.agent.plist
+      - path: Resources/com.denis.spaceglance.agent.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchAgents
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.denis.spaceglance
+        PRODUCT_NAME: SpaceGlance
+        INFOPLIST_FILE: Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Resources/SpaceGlance.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+    dependencies:
+      - target: SpaceGlanceWidget
+      - sdk: ServiceManagement.framework
+      - sdk: WidgetKit.framework
+  # 桌面小组件（WidgetKit 扩展，必须沙盒）：只读 App Group 里的 JSON
+  SpaceGlanceWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Widget
+        excludes: ["Info.plist", "*.entitlements"]
+      - path: Shared
+      - path: Resources/Localizable.xcstrings
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.denis.spaceglance.widget
+        PRODUCT_NAME: SpaceGlanceWidget
+        INFOPLIST_FILE: Widget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Widget/Widget.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: AppIntents.framework
+schemes:
+  SpaceGlance:
+    build:
+      targets:
+        SpaceGlance: all
+    run:
+      config: Release
+    archive:
+      config: Release
