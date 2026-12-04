@@ -85,12 +85,18 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         let p = NSPopover()
         p.behavior = .transient
         p.delegate = self
-        p.contentViewController = NSHostingController(rootView:
+        let host = NSHostingController(rootView:
             MenuBarPanel(openSettings: { [weak self] in
                 self?.closePopover()
                 self?.openSettings()
             })
             .environmentObject(sampler))
+        // 弹出前先按内容算好真实大小：否则系统先按一个偏高的默认高度定位，
+        // 内容缩回后窗口从顶上往下缩，面板离菜单栏空出一大截（2026-12-03 用户发现）
+        host.sizingOptions = [.preferredContentSize]
+        host.view.layoutSubtreeIfNeeded()
+        p.contentSize = host.view.fittingSize
+        p.contentViewController = host
         p.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover = p
         // 菜单栏 App 常常没真正激活，系统的 transient 不一定会关，自己监听面板外的点击
@@ -117,18 +123,72 @@ struct MenuBarPanel: View {
 
     var body: some View {
         let list = sampler.display
-        VStack(spacing: 12) {
-            StorageView(volumes: list, style: .bar, size: .large)
-                .frame(height: list.isEmpty ? 90 : (list.count == 1 ? 170 : CGFloat(list.count) * 62))
-            HStack {
-                Button(String(localized: "设置…"), action: openSettings)
-                Spacer()
-                Button(String(localized: "退出")) { NSApp.terminate(nil) }
+        // 面板专用的紧凑列表：行高按内容，不再借用大号小组件撑满固定高度（2026-12-03 用户嫌太长、排版怪）
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                Image(systemName: "internaldrive.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.tint)
+                Text("存储空间").font(.system(size: 13, weight: .semibold))
+                Spacer(minLength: 6)
+                if let latest = list.filter(\.online).map(\.updatedAt).max() {
+                    Text(latest, style: .time)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
             }
-            .modifier(GlassButtons())
+            VStack(alignment: .leading, spacing: 11) {
+                ForEach(list) { v in PanelRow(v: v) }
+            }
+            // 设置 / 退出只放右键菜单（2026-12-03 用户要求面板里不放按钮）
         }
-        .padding(16)
-        .frame(width: 320)
+        .padding(14)
+        .frame(width: 310)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// 面板里的一行：盘名 …… **56%** · 可用 **219 GB**，下面细进度条和一行小字「已用 … · 共 …」
+private struct PanelRow: View {
+    let v: VolumeRecord
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(v.name)
+                    .font(.system(size: 13))
+                    .foregroundStyle(v.online ? .primary : .secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer(minLength: 6)
+                if v.online {
+                    // 百分比、可用空间各占固定宽度的列，几行上下对齐
+                    Text(v.percentText)
+                        .font(.system(size: 12, weight: .bold))
+                        .monospacedDigit()
+                        .frame(width: 38, alignment: .trailing)
+                    available.lineLimit(1)
+                        .frame(width: 104, alignment: .trailing)
+                } else {
+                    Text("未连接").font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+            }
+            ThinBar(v: v, height: 4)
+            if v.online {
+                Text("已用 \(Fmt.bytes(v.used)) · 共 \(Fmt.bytes(v.total))")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.tertiary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private var available: Text {
+        Text("可用").font(.system(size: 11)).foregroundStyle(.secondary)
+            + Text(verbatim: " ").font(.system(size: 11))
+            + Text(Fmt.bytes(v.available)).font(.system(size: 11, weight: .semibold)).foregroundStyle(.primary.opacity(0.85))
     }
 }
 
