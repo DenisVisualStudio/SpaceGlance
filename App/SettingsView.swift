@@ -154,9 +154,11 @@ struct SliderRow: View {
 /// 一排色块。第一个是「自动」：主题色里 = 系统强调色，单盘里 = 跟随主题
 struct Swatches: View {
     @Binding var selection: String?
+    var size: CGFloat = 16
+    var spacing: CGFloat = 7
 
     var body: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: spacing) {
             swatch(nil, Color.accentColor)
             ForEach(Palette.names, id: \.self) { swatch($0, Palette.color($0) ?? .accentColor) }
         }
@@ -167,11 +169,11 @@ struct Swatches: View {
             ZStack {
                 Circle().fill(color)
                 if name == nil {
-                    Text(verbatim: "A").font(.system(size: 9, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                    Text(verbatim: "A").font(.system(size: size * 0.56, weight: .bold, design: .rounded)).foregroundStyle(.white)
                 }
                 Circle().strokeBorder(.primary.opacity(selection == name ? 0.9 : 0), lineWidth: 2).padding(-3.5)
             }
-            .frame(width: 16, height: 16)
+            .frame(width: size, height: size)
             .contentShape(Circle())
         }
         .buttonStyle(.plain)

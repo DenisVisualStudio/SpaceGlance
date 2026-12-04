@@ -4,6 +4,8 @@ LANGS = ["zh-Hant", "en", "ja", "ko", "de", "fr", "es"]
 
 T = {
     "存储一览": ["儲存空間一覽", "SpaceGlance", "SpaceGlance", "SpaceGlance", "SpaceGlance", "SpaceGlance", "SpaceGlance"],
+    "小组件": ["小工具", "Widgets", "ウィジェット", "위젯", "Widgets", "Widgets", "Widgets"],
+    "菜单栏": ["選單列", "Menu Bar", "メニューバー", "메뉴 막대", "Menüleiste", "Barre des menus", "Barra de menús"],
     "存储空间": ["儲存空間", "Storage", "ストレージ", "저장 공간", "Speicher", "Stockage", "Almacenamiento"],
     "查看磁盘的已用和可用空间。": ["查看磁碟的已使用和可用空間。", "See used and available space on your disks.", "ディスクの使用済み領域と空き領域を確認します。", "디스크의 사용된 공간과 사용 가능한 공간을 확인합니다.", "Belegten und verfügbaren Speicherplatz deiner Volumes anzeigen.", "Affichez l’espace utilisé et disponible sur vos disques.", "Consulta el espacio usado y disponible en tus discos."],
     "未连接": ["未連接", "Not Connected", "未接続", "연결 안 됨", "Nicht verbunden", "Non connecté", "No conectado"],

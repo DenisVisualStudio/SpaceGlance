@@ -536,12 +536,7 @@ struct CompactList: View {
                         .widgetAccentable()
                     Text("存储空间").font(.system(size: 16, weight: .semibold))
                     Spacer(minLength: 6)
-                    if let latest = vs.filter(\.online).map(\.updatedAt).max() {
-                        Text(latest, style: .time)
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                    }
+                    // 不显示更新时间（2026-12-03 用户：多此一举）
                 }
                 .frame(maxHeight: detail ? 30 : .infinity, alignment: .top)
             }

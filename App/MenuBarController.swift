@@ -10,6 +10,8 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     private let openSettings: () -> Void
     private var item: NSStatusItem?
     private var popover: NSPopover?
+    /// 弹窗的锚点：打开时放在图标位置的透明小窗。直接挂在状态栏按钮上的话，面板里改菜单栏样式会让图标变宽变窄，弹窗跟着跳
+    private var anchor: NSPanel?
     private var outsideMonitor: Any?
     private var bag: Set<AnyCancellable> = []
     private var appearanceWatch: NSKeyValueObservation?
@@ -97,7 +99,21 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         host.view.layoutSubtreeIfNeeded()
         p.contentSize = host.view.fittingSize
         p.contentViewController = host
-        p.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        if let window = button.window {
+            let rect = window.convertToScreen(button.convert(button.bounds, to: nil))
+            let a = NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            a.isOpaque = false
+            a.backgroundColor = .clear
+            a.hasShadow = false
+            a.ignoresMouseEvents = true
+            a.level = .statusBar
+            a.isReleasedWhenClosed = false
+            a.orderFrontRegardless()
+            anchor = a
+            p.show(relativeTo: a.contentView!.bounds, of: a.contentView!, preferredEdge: .minY)
+        } else {
+            p.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        }
         popover = p
         // 菜单栏 App 常常没真正激活，系统的 transient 不一定会关，自己监听面板外的点击
         outsideMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -113,6 +129,8 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         if let outsideMonitor { NSEvent.removeMonitor(outsideMonitor) }
         outsideMonitor = nil
         popover = nil
+        anchor?.orderOut(nil)
+        anchor = nil
     }
 }
 
@@ -131,21 +149,146 @@ struct MenuBarPanel: View {
                     .foregroundStyle(.tint)
                 Text("存储空间").font(.system(size: 13, weight: .semibold))
                 Spacer(minLength: 6)
-                if let latest = list.filter(\.online).map(\.updatedAt).max() {
-                    Text(latest, style: .time)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
             }
             VStack(alignment: .leading, spacing: 11) {
                 ForEach(list) { v in PanelRow(v: v) }
             }
-            // 设置 / 退出只放右键菜单（2026-12-03 用户要求面板里不放按钮）
+            // 设置直接摆在存储列表下面，不用再点一步（2026-12-03 用户要求）
+            Divider().padding(.vertical, 2)
+            PanelSettings()
         }
         .padding(14)
         .frame(width: 310)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// 面板里的设置：小组件 / 磁盘 / 菜单栏 / 登录时打开，一列紧凑排开
+private struct PanelSettings: View {
+    @EnvironmentObject var sampler: Sampler
+    @State private var loginItem = LoginItem.isOn
+    @State private var renaming: VolumeRecord?
+    @State private var newName = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            header(String(localized: "小组件"))
+            Picker(String(localized: "样式"), selection: $sampler.settings.style) {
+                Text("圆环").tag(DisplayStyle.ring)
+                Text("条状").tag(DisplayStyle.bar)
+                Text("数字").tag(DisplayStyle.number)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .frame(maxWidth: .infinity)
+            // 13 个色块整行排开（带标签放不下，会把面板撑宽）
+            Swatches(selection: $sampler.settings.theme, size: 14, spacing: 7)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.vertical, 2)
+            row(String(localized: "背景")) {
+                slider($sampler.settings.backgroundOpacity, 0...1, "circle.dotted", "circle.fill")
+            }
+            if !sampler.axTrusted {
+                row(String(localized: "透出桌面壁纸")) {
+                    Button(String(localized: "开启…")) { sampler.requestAccessibility() }
+                }
+            }
+
+            header(String(localized: "磁盘")).padding(.top, 6)
+            // 只列已连接或已勾选的盘；没连接又没勾选的旧盘去设置窗口里管
+            ForEach(sampler.known.filter { $0.online || sampler.isSelected($0.id) }) { v in
+                HStack(spacing: 8) {
+                    Image(systemName: v.symbol)
+                        .font(.system(size: 11))
+                        .foregroundStyle(v.online ? .secondary : .tertiary)
+                        .frame(width: 16)
+                    Text(v.name).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 6)
+                    ColorDot(color: Palette.color(v.color) ?? .accentColor,
+                             selection: Binding(get: { sampler.settings.colors[v.id] },
+                                                set: { sampler.setColor(v.id, $0) }))
+                    Toggle(v.name, isOn: Binding(get: { sampler.isSelected(v.id) },
+                                                 set: { sampler.setSelected(v.id, $0) }))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+                .contentShape(Rectangle())
+                .contextMenu {
+                    Button(String(localized: "重命名…")) {
+                        newName = v.name
+                        renaming = v
+                    }
+                    if !v.online {
+                        Button(String(localized: "移除"), role: .destructive) { sampler.forget(v.id) }
+                    }
+                }
+            }
+
+            header(String(localized: "菜单栏")).padding(.top, 6)
+            Picker(String(localized: "菜单栏样式"), selection: $sampler.settings.menuBarStyle) {
+                Text("圆环").tag(MenuBarStyle.ring)
+                Text("紧凑").tag(MenuBarStyle.compact)
+                Text("详细").tag(MenuBarStyle.detail)
+                Text("数字").tag(MenuBarStyle.number)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .frame(maxWidth: .infinity)
+            if sampler.settings.menuBarStyle == .compact {
+                row(String(localized: "条长度")) {
+                    slider($sampler.settings.compactLength, 12...90, "minus", "plus")
+                }
+            } else if sampler.settings.menuBarStyle == .detail {
+                row(String(localized: "条长度")) {
+                    slider($sampler.settings.detailLength, 50...180, "minus", "plus")
+                }
+            }
+            if sampler.settings.menuBarStyle != .number {
+                row(String(localized: "未用部分")) {
+                    slider($sampler.settings.menuBarTrack, 0.08...0.8, "circle.dotted", "circle.fill")
+                }
+            }
+            row(String(localized: "登录时打开")) {
+                Toggle(String(localized: "登录时打开"), isOn: Binding(get: { loginItem }, set: {
+                    LoginItem.set($0)
+                    loginItem = LoginItem.isOn
+                }))
+                .labelsHidden()
+                .toggleStyle(.switch)
+            }
+            .padding(.top, 4)
+        }
+        .controlSize(.small)
+        .alert(String(localized: "重命名"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(String(localized: "名称"), text: $newName)
+            Button(String(localized: "好")) {
+                if let v = renaming { sampler.rename(v.id, to: newName) }
+                renaming = nil
+            }
+            Button(String(localized: "取消"), role: .cancel) { renaming = nil }
+        }
+    }
+
+    private func header(_ title: String) -> some View {
+        Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+    }
+
+    /// 左边标签、右边控件，控件右边缘对齐
+    private func row<C: View>(_ label: String, @ViewBuilder _ control: () -> C) -> some View {
+        HStack(spacing: 8) {
+            Text(label).font(.system(size: 12)).lineLimit(1)
+            Spacer(minLength: 8)
+            control()
+        }
+    }
+
+    private func slider(_ value: Binding<Double>, _ range: ClosedRange<Double>, _ low: String, _ high: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: low).font(.system(size: 9)).foregroundStyle(.secondary)
+            Slider(value: value, in: range) { sampler.dragging = $0 }
+                .frame(width: 150)
+            Image(systemName: high).font(.system(size: 9)).foregroundStyle(.secondary)
+        }
     }
 }
 
